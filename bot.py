@@ -109,3 +109,16 @@ if __name__ == "__main__":
       print("Today's progress is already logged.")
   else:
     print("No new problems solved today.")
+import subprocess
+
+
+def git_push():
+  try:
+    subprocess.run(["git", "add", "."], check=True)
+    subprocess.run(
+        ["git", "commit", "-m", "Update daily progress"], check=True
+    )
+    subprocess.run(["git", "push"], check=True)
+    print("Pushed to GitHub!")
+  except subprocess.CalledProcessError:
+    print("Nothing new to push or git error occurred.")
