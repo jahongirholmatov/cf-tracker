@@ -1,9 +1,10 @@
 import datetime
 import json
+import subprocess
 import urllib.request
 
 CF_HANDLE = "jahongirholmatov"
-LC_USERNAME = "your_leetcode_username"  # <-- LeetCode username'ingni yoz
+LC_USERNAME = "jahongirholmat"
 LOG_FILE = "daily_progress.txt"
 
 
@@ -60,9 +61,7 @@ def check_leetcode():
 
   try:
     data = fetch_json(url, payload=payload, extra_headers=headers)
-    submissions = (
-        data.get("data", {}).get("recentAcSubmissionList") or []
-    )
+    submissions = data.get("data", {}).get("recentAcSubmissionList") or []
     today = datetime.date.today()
     solved_slugs = set()
 
@@ -86,6 +85,18 @@ def already_logged_today(today_str):
     return False
 
 
+def git_push():
+  try:
+    subprocess.run(["git", "add", "."], check=True)
+    subprocess.run(
+        ["git", "commit", "-m", "Update daily progress"], check=True
+    )
+    subprocess.run(["git", "push"], check=True)
+    print("Pushed to GitHub!")
+  except subprocess.CalledProcessError:
+    print("Nothing new to push or git error occurred.")
+
+
 if __name__ == "__main__":
   print("Checking Codeforces and LeetCode...")
   cf_solved = check_codeforces()
@@ -105,20 +116,8 @@ if __name__ == "__main__":
             f"{lc_solved} on LeetCode (total: {total_solved})\n"
         )
       print("Log file updated!")
+      git_push()
     else:
       print("Today's progress is already logged.")
   else:
     print("No new problems solved today.")
-import subprocess
-
-
-def git_push():
-  try:
-    subprocess.run(["git", "add", "."], check=True)
-    subprocess.run(
-        ["git", "commit", "-m", "Update daily progress"], check=True
-    )
-    subprocess.run(["git", "push"], check=True)
-    print("Pushed to GitHub!")
-  except subprocess.CalledProcessError:
-    print("Nothing new to push or git error occurred.")
